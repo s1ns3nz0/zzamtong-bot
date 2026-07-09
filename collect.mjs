@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, extname } from 'node:path';
 import { parseMessage } from './lib/parse-message.mjs';
-import { parseTweetId, fetchTweet } from './lib/sns.mjs';
+import { enrichUrl } from './lib/enrich.mjs';
 import { readOffset, writeOffset, appendPending } from './lib/state.mjs';
 
 // .env 로드 (의존성 없이 직접 파싱)
@@ -62,16 +62,15 @@ for (const u of data.result) {
   // 아무 내용 없으면 스킵
   if (!text && urls.length === 0 && !image) continue;
 
-  // X/트위터 링크는 본문이 JS 렌더라 미리 신디케이션으로 본문 확보
-  const sns = [];
+  // 인리치: X는 신디케이션, HN은 Algolia, Reddit은 키 있을 때 OAuth 등
+  // 직접 접근이 막히거나 API가 나은 플랫폼의 본문을 미리 확보한다.
+  const enriched = [];
   for (const link of urls) {
-    const id = parseTweetId(link);
-    if (!id) continue;
-    const tw = await fetchTweet(id);
-    if (tw) sns.push({ url: link, platform: 'x', ...tw });
+    const e = await enrichUrl(link, env);
+    if (e) enriched.push(e);
   }
 
-  appendPending(DIR, { text, urls, image, sns, msg_date: msg.date, update_id: u.update_id });
+  appendPending(DIR, { text, urls, image, enriched, msg_date: msg.date, update_id: u.update_id });
   added++;
 }
 if (maxId > offset) writeOffset(DIR, maxId);

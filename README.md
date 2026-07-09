@@ -33,6 +33,20 @@ drop anytime into the bot →→→ daily 22:00 (launchd) →→→ Obsidian vau
 - Sends a `📥 N items filed today` message to the bot when done
 - Failed links are retried the next day (zero loss)
 
+### SNS & community sources
+
+Social pages block direct scraping; tech communities mostly have open APIs. Each platform is a **credential-gated enricher** — drop optional credentials in `.env` to unlock the authenticated path; without them it degrades to best-effort + a "visit original" banner.
+
+| Source | Access | Credentials |
+|---|---|---|
+| Hacker News | Full post + top comments (Algolia API) | none |
+| X / Twitter | Full tweet text (syndication) | none |
+| Reddit | Post + top comments (OAuth) | `REDDIT_CLIENT_ID` / `REDDIT_CLIENT_SECRET` (optional) |
+| Threads / Instagram | og snippet (best-effort) | — |
+| Facebook / Truth Social | mostly blocked → banner | — |
+
+HN/Reddit notes emphasize the **discussion**: `## Discussion` synthesizes the top comments' arguments. Indirectly-fetched SNS posts carry a banner telling you to visit the original.
+
 ## Note format
 
 ```markdown

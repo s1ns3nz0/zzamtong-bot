@@ -33,6 +33,20 @@
 - 처리 끝나면 봇으로 `📥 오늘 N건 정리` 알림
 - 실패한 링크는 다음 날 자동 재시도 (유실 0)
 
+### SNS·커뮤니티 소스
+
+소셜은 직접 스크래핑이 막히지만 테크 커뮤니티는 대개 API가 열려있다. 각 플랫폼은 **자격증명 게이트 인리처** — `.env`에 선택 자격증명을 넣으면 인증 경로가 켜지고, 없으면 best-effort + "원본 방문" 배너로 강등된다.
+
+| 소스 | 접근 | 자격증명 |
+|---|---|---|
+| Hacker News | 글 + 상위 댓글 완전 (Algolia API) | 불필요 |
+| X / 트위터 | 트윗 본문 완전 (신디케이션) | 불필요 |
+| Reddit | 글 + 상위 댓글 (OAuth) | `REDDIT_CLIENT_ID` / `REDDIT_CLIENT_SECRET` (선택) |
+| Threads / Instagram | og 스니펫 (best-effort) | — |
+| Facebook / Truth Social | 대개 차단 → 배너 | — |
+
+HN/Reddit 노트는 **토론 강조**: `## 토론` 섹션에 상위 댓글 논점을 종합. 간접 수집한 SNS 글엔 원본 방문 배너가 붙는다.
+
 ## 요약 노트 형식
 
 ```markdown

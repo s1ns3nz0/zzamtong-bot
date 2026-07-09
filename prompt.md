@@ -6,9 +6,12 @@ vault 루트 = `/Users/s1ns3nz0/Documents/Zzamtong`. 이미지 원본은 `Zzamto
 ## 입력 형식
 각 줄 = 메시지 1개:
 ```json
-{"text":"<메시지 전문(자연어 지시 포함 가능)>", "urls":["..."], "image":"<파일명|null>", "sns":[{"url","platform","text","author","date"}], "msg_date":..., "update_id":...}
+{"text":"...", "urls":["..."], "image":"<파일명|null>", "enriched":[{"url","platform",...}], "msg_date":..., "update_id":...}
 ```
-`sns`: X/트위터 링크 본문을 미리 확보해둔 배열(있을 때만 채워짐).
+`enriched`: 직접 접근이 막히거나 API가 나은 링크의 본문을 **미리 확보해둔 배열**(있을 때만). `platform`별 형태:
+- `x`: `{url, platform:"x", text, author, date}` — 트윗 본문
+- `hn`: `{url, platform:"hn", title, article_url, author, points, text, comments:[{author,text}]}` — HN 글+상위댓글
+- `reddit`: `{url, platform:"reddit", title, selftext, author, comments:[{author,text}]}` — Reddit 글+상위댓글
 
 ## 절차
 1. `pending.jsonl`을 읽는다. 비었거나 없으면 "처리할 메시지 없음" 출력 후 종료.
@@ -19,11 +22,18 @@ vault 루트 = `/Users/s1ns3nz0/Documents/Zzamtong`. 이미지 원본은 `Zzamto
    **B. image 있음** — `Zzamtong/_attachments/<image>`를 Read로 열어 **내용 설명 + 보이는 글자(OCR) 추출**. 노트 본문에 `![[<image>]]`로 원본 임베드.
    **C. urls·image 없고 text만** — text를 주제로 **WebSearch**해서 관련 자료를 찾아 종합 요약.
 
-   ### SNS 링크 특수 처리
-   SNS는 페이지를 **직접 열어 본문을 읽지 못한다**(로그인 월·JS 렌더). 아래처럼 간접 확보하고, **간접 수집한 글에는 반드시 "원본 방문" 배너를 노트 맨 위에 넣는다.**
+   ### 커뮤니티/토론 처리 (HN·Reddit)
+   url이 `enriched`에 `platform:"hn"` 또는 `"reddit"`으로 있으면 **WebFetch 대신 그 데이터로** 노트를 만든다. **완전 확보라 원본 방문 배너는 넣지 않는다.** 토론을 강조:
+   - `article_url`(외부 원문)이 있으면 그것만 WebFetch로 핵심 요약해 `## 원문 요약`에.
+   - 없으면(Ask/Show HN·Reddit self post) `text`/`selftext`를 요약해 `## 글 요약`에.
+   - `comments`(상위 12개)의 **논점을 종합**해 `## 토론 (HN/Reddit)` 섹션에 불릿으로: 찬반·핵심 반론·추가 정보·인상적 코멘트. 이게 노트의 핵심.
+   - frontmatter `source`=원본 url, `tags`에 `hackernews`/`reddit` 추가.
 
-   - **X/트위터**: 해당 url이 `sns` 배열에 있으면 **WebFetch 하지 말고** 거기 `text`·`author`·`date`로 요약(본문 완전 확보). → 배너는 아래 **[정보]** 형.
-   - **Threads / Instagram / Facebook / Truth Social**(`truthsocial.com`): 대개 차단됨. WebFetch 후 본문이 비면 `og:title`·`og:description` 스니펫으로 최대한 요약. 그마저 없으면 제목·URL만으로 최소 노트 생성. → 배너는 아래 **[경고]** 형. (실패가 아니라 부분 성공으로 센다.)
+   ### SNS 링크 특수 처리 (직접 접근 불가)
+   아래 SNS는 페이지 본문을 직접 못 읽는다. 간접 확보하고 **반드시 "원본 방문" 배너를 노트 맨 위에 넣는다.**
+
+   - **X/트위터**: url이 `enriched`에 `platform:"x"`로 있으면 그 `text`·`author`로 요약(완전 확보). → **[정보]** 배너.
+   - **Threads / Instagram / Facebook / Truth Social**(`truthsocial.com`) / **Reddit(키 미설정 시 `enriched`에 없음)**: 대개 차단. WebFetch 후 본문 비면 `og:title`·`og:description` 스니펫으로 최대한. 그마저 없으면 제목·URL만 최소 노트. → **[경고]** 배너. (실패 아닌 부분 성공.)
 
    **원본 방문 배너** — 위 SNS로 만든 노트는 `# 제목`(이미지면 임베드) 바로 아래에 삽입:
    - 본문 완전 확보(X): 
