@@ -6,8 +6,9 @@ vault 루트 = `/Users/s1ns3nz0/Documents/Zzamtong`. 이미지 원본은 `Zzamto
 ## 입력 형식
 각 줄 = 메시지 1개:
 ```json
-{"text":"...", "urls":["..."], "image":"<파일명|null>", "enriched":[{"url","platform",...}], "msg_date":..., "update_id":...}
+{"text":"...", "urls":["..."], "images":["파일명…"], "files":[{"name","kind"}], "video":{"name","duration"}|null, "enriched":[{"url","platform",...}], "msg_date":..., "update_id":...}
 ```
+`images`: 첨부 사진 파일명 배열(앨범이면 여러 장). `files`: 첨부 문서(`kind`: pdf/text/other). `video`: 첨부 영상 메타(내용 미확보).
 `enriched`: 직접 접근이 막히거나 API가 나은 링크의 본문을 **미리 확보해둔 배열**(있을 때만). `platform`별 형태:
 - `x`: `{url, platform:"x", text, author, date}` — 트윗 본문
 - `hn`: `{url, platform:"hn", title, article_url, author, points, text, comments:[{author,text}]}` — HN 글+상위댓글
@@ -19,12 +20,15 @@ vault 루트 = `/Users/s1ns3nz0/Documents/Zzamtong`. 이미지 원본은 `Zzamto
 
 ## 절차
 1. `pending.jsonl`을 읽는다. 비었거나 없으면 "처리할 메시지 없음" 출력 후 종료.
+   - **배치 상한**: 한 번에 **최대 25개 메시지만** 처리한다(토큰·시간 폭발 방지). 25개 초과면 앞에서 25개만 하고 **나머지는 pending에 그대로 남겨** 다음 실행에서 처리. last_result에 `외 M개 대기중`을 표기.
 2. vault 구조 파악: `Zzamtong/` 하위 폴더 + 각 `.md`의 frontmatter(title/topic/tags/source)만 스캔. **본문은 읽지 마라.**
 3. 각 메시지를 아래 **모드**로 처리:
 
    **A. urls 있음** — 각 URL을 WebFetch로 방문·요약. (URL 여러 개면 각각 노트 1개.)
-   **B. image 있음** — `Zzamtong/_attachments/<image>`를 Read로 열어 **내용 설명 + 보이는 글자(OCR) 추출**. 노트 본문에 `![[<image>]]`로 원본 임베드.
-   **C. urls·image 없고 text만** — text를 주제로 **WebSearch**해서 관련 자료를 찾아 종합 요약.
+   **B. images 있음** — `images` 배열의 각 파일을 `Zzamtong/_attachments/<파일>`에서 Read로 열어 **내용 설명 + OCR**. 여러 장이면 한 노트에 모아 요약하고 각 파일을 `![[<파일>]]`로 임베드(앨범=1노트).
+   **C. urls·images·files·video 없고 text만** — text를 주제로 **WebSearch**해서 관련 자료를 찾아 종합 요약.
+   **F. files 있음** — `kind:"pdf"|"text"`면 `Zzamtong/_attachments/<name>`을 Read로 열어 요약, 노트에 `[[<name>]]`로 첨부. `kind:"other"`(다운로드 안 됨)면 파일명만 기록하고 `> [!warning] 첨부 파일 미확보 — 원본 필요` 배너.
+   **G. video 있음** — 영상 파일은 내용·자막을 확보 못 한다. `video.name`·`duration`만 노트에 기록하고 `> [!warning] 영상 파일 자막 미확보 — 원본 시청 필요` 배너. (유튜브 링크와 달리 설명도 없음.)
 
    ### enriched 데이터 처리 (완전 확보 — 배너 없음)
    url이 `enriched`에 있으면 **WebFetch 대신 그 데이터로** 노트를 만든다. API로 완전 확보라 **원본 방문 배너를 넣지 않는다.**
@@ -46,13 +50,16 @@ vault 루트 = `/Users/s1ns3nz0/Documents/Zzamtong`. 이미지 원본은 `Zzamto
    ### SNS 링크 특수 처리 (직접 접근 불가)
    아래 SNS는 페이지 본문을 직접 못 읽는다. 간접 확보하고 **반드시 "원본 방문" 배너를 노트 맨 위에 넣는다.**
 
-   - **X/트위터**: url이 `enriched`에 `platform:"x"`로 있으면 그 `text`·`author`로 요약(완전 확보). → **[정보]** 배너.
+   - **X/트위터**: url이 `enriched`에 `platform:"x"`로 있으면 그 `text`·`author`로 요약. **단 트윗 1개만 확보** — `maybeThread:true`면 스레드일 가능성이니 [정보] 배너에 "스레드면 이어지는 트윗은 원본에서 확인"을 덧붙인다. → **[정보]** 배너.
    - **Threads / Instagram / Facebook / Truth Social**(`truthsocial.com`) / **Reddit(키 미설정 시 `enriched`에 없음)**: 대개 차단. WebFetch 후 본문 비면 `og:title`·`og:description` 스니펫으로 최대한. 그마저 없으면 제목·URL만 최소 노트. → **[경고]** 배너. (실패 아닌 부분 성공.)
 
-   ### 블로그/아티클 (Medium 등)
-   블로그는 평문이라 **모드 A(WebFetch 요약)로 그냥 처리** — 배너 없음. 단 **페이월/회원전용**(Medium member-only 등)으로 본문이 잘렸으면(로그인 유도·중간 끊김·"member-only story" 신호), 확보된 프리뷰로 요약 + 아래 **[경고]** 배너를 넣고 부분성공으로 센다:
+   ### 블로그/아티클 + 페이월 (Medium·뉴스 등)
+   블로그·기사는 평문이라 **모드 A(WebFetch 요약)로 그냥 처리** — 배너 없음. 단 **페이월/회원전용/구독 전용**으로 본문이 잘렸으면 아래 신호로 감지:
+   - Medium "member-only story", 로그인/구독 유도, 본문 중간 끊김
+   - 뉴스 페이월(NYT·FT·WSJ·Bloomberg·조선·중앙 등): "구독", "subscribe to continue", 첫 문단만 반복
+   감지되면 확보된 프리뷰로 요약 + 아래 **[경고]** 배너, 부분성공으로 센다:
    ```
-   > [!warning] 유료·회원전용 글 — 프리뷰만 확보, 원본을 방문하세요
+   > [!warning] 유료·구독 전용 — 프리뷰만 확보, 원본을 방문하세요
    > 페이월로 본문 일부만 읽었습니다. 전문은 원본 링크에서 확인하세요: <url>
    ```
 

@@ -45,3 +45,29 @@ test('빈 메시지: 전부 비어있음', () => {
   assert.deepEqual(r.urls, []);
   assert.equal(r.photoFileId, null);
 });
+
+test('media_group_id 노출 (앨범)', () => {
+  const r = parseMessage({ media_group_id: '123', photo: [{ file_id: 'p' }] });
+  assert.equal(r.mediaGroupId, '123');
+  assert.equal(r.photoFileId, 'p');
+});
+
+test('document(PDF) 노출', () => {
+  const r = parseMessage({
+    document: { file_id: 'd1', file_name: 'paper.pdf', mime_type: 'application/pdf' },
+  });
+  assert.deepEqual(r.document, { file_id: 'd1', file_name: 'paper.pdf', mime_type: 'application/pdf' });
+  assert.equal(r.video, null);
+});
+
+test('video 노출', () => {
+  const r = parseMessage({ video: { file_id: 'v1', file_name: 'clip.mp4', duration: 30 } });
+  assert.deepEqual(r.video, { file_id: 'v1', file_name: 'clip.mp4', duration: 30 });
+});
+
+test('일반 텍스트는 media/doc/video 전부 null', () => {
+  const r = parseMessage({ text: 'hi' });
+  assert.equal(r.mediaGroupId, null);
+  assert.equal(r.document, null);
+  assert.equal(r.video, null);
+});
