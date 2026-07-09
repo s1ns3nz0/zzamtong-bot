@@ -43,6 +43,13 @@ vault 루트 = `/Users/s1ns3nz0/Documents/Zzamtong`. 이미지 원본은 `Zzamto
    - **X/트위터**: url이 `enriched`에 `platform:"x"`로 있으면 그 `text`·`author`로 요약(완전 확보). → **[정보]** 배너.
    - **Threads / Instagram / Facebook / Truth Social**(`truthsocial.com`) / **Reddit(키 미설정 시 `enriched`에 없음)**: 대개 차단. WebFetch 후 본문 비면 `og:title`·`og:description` 스니펫으로 최대한. 그마저 없으면 제목·URL만 최소 노트. → **[경고]** 배너. (실패 아닌 부분 성공.)
 
+   ### 블로그/아티클 (Medium 등)
+   블로그는 평문이라 **모드 A(WebFetch 요약)로 그냥 처리** — 배너 없음. 단 **페이월/회원전용**(Medium member-only 등)으로 본문이 잘렸으면(로그인 유도·중간 끊김·"member-only story" 신호), 확보된 프리뷰로 요약 + 아래 **[경고]** 배너를 넣고 부분성공으로 센다:
+   ```
+   > [!warning] 유료·회원전용 글 — 프리뷰만 확보, 원본을 방문하세요
+   > 페이월로 본문 일부만 읽었습니다. 전문은 원본 링크에서 확인하세요: <url>
+   ```
+
    **원본 방문 배너** — 위 SNS로 만든 노트는 `# 제목`(이미지면 임베드) 바로 아래에 삽입:
    - 본문 완전 확보(X): 
      ```
