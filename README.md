@@ -40,7 +40,10 @@ Social pages block direct scraping; tech communities mostly have open APIs. Each
 | Source | Access | Credentials |
 |---|---|---|
 | Hacker News | Full post + top comments (Algolia API) | none |
+| Lobsters | Full post + top comments (`.json`) | none |
+| arXiv | Title + abstract + authors (export API) | none |
 | X / Twitter | Full tweet text (syndication) | none |
+| Bluesky | Full post + replies (public AppView API) | none |
 | Reddit | Post + top comments (OAuth) | `REDDIT_CLIENT_ID` / `REDDIT_CLIENT_SECRET` (optional) |
 | Threads / Instagram | og snippet (best-effort) | — |
 | Facebook / Truth Social | mostly blocked → banner | — |

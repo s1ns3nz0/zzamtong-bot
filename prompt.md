@@ -12,6 +12,9 @@ vault 루트 = `/Users/s1ns3nz0/Documents/Zzamtong`. 이미지 원본은 `Zzamto
 - `x`: `{url, platform:"x", text, author, date}` — 트윗 본문
 - `hn`: `{url, platform:"hn", title, article_url, author, points, text, comments:[{author,text}]}` — HN 글+상위댓글
 - `reddit`: `{url, platform:"reddit", title, selftext, author, comments:[{author,text}]}` — Reddit 글+상위댓글
+- `lobsters`: `{url, platform:"lobsters", title, article_url, comments:[{author,text}]}` — Lobsters 글+상위댓글
+- `arxiv`: `{url, platform:"arxiv", title, summary, authors:[...]}` — 논문 제목/초록/저자
+- `bluesky`: `{url, platform:"bluesky", text, author, date, comments:[{author,text}]}` — Bluesky 글+답글
 
 ## 절차
 1. `pending.jsonl`을 읽는다. 비었거나 없으면 "처리할 메시지 없음" 출력 후 종료.
@@ -22,12 +25,17 @@ vault 루트 = `/Users/s1ns3nz0/Documents/Zzamtong`. 이미지 원본은 `Zzamto
    **B. image 있음** — `Zzamtong/_attachments/<image>`를 Read로 열어 **내용 설명 + 보이는 글자(OCR) 추출**. 노트 본문에 `![[<image>]]`로 원본 임베드.
    **C. urls·image 없고 text만** — text를 주제로 **WebSearch**해서 관련 자료를 찾아 종합 요약.
 
-   ### 커뮤니티/토론 처리 (HN·Reddit)
-   url이 `enriched`에 `platform:"hn"` 또는 `"reddit"`으로 있으면 **WebFetch 대신 그 데이터로** 노트를 만든다. **완전 확보라 원본 방문 배너는 넣지 않는다.** 토론을 강조:
-   - `article_url`(외부 원문)이 있으면 그것만 WebFetch로 핵심 요약해 `## 원문 요약`에.
-   - 없으면(Ask/Show HN·Reddit self post) `text`/`selftext`를 요약해 `## 글 요약`에.
-   - `comments`(상위 12개)의 **논점을 종합**해 `## 토론 (HN/Reddit)` 섹션에 불릿으로: 찬반·핵심 반론·추가 정보·인상적 코멘트. 이게 노트의 핵심.
-   - frontmatter `source`=원본 url, `tags`에 `hackernews`/`reddit` 추가.
+   ### enriched 데이터 처리 (완전 확보 — 배너 없음)
+   url이 `enriched`에 있으면 **WebFetch 대신 그 데이터로** 노트를 만든다. API로 완전 확보라 **원본 방문 배너를 넣지 않는다.**
+
+   - **HN / Reddit / Lobsters** (토론 강조):
+     - `article_url`(외부 원문) 있으면 그것만 WebFetch로 핵심 요약 → `## 원문 요약`.
+     - 없으면(Ask/Show HN·Reddit self post) `text`/`selftext` 요약 → `## 글 요약`.
+     - `comments` 상위 12개의 **논점 종합** → `## 토론 (HN/Reddit/Lobsters)` 불릿: 찬반·반론·추가정보·인상적 코멘트. **이게 노트 핵심.**
+     - `tags`에 `hackernews`/`reddit`/`lobsters` 추가.
+   - **arXiv** (논문): `summary`(초록)를 쉽게 풀어 `## 초록 요약`, `authors`는 frontmatter/본문에 명기. topic은 연구 분야로. `tags`에 `arxiv`, `paper`.
+   - **Bluesky** (소셜, 완전 확보): `text`로 요약, `comments`(답글) 있으면 `## 답글` 요약. X와 달리 배너 불필요. `tags`에 `bluesky`.
+   - 공통: frontmatter `source`=원본 url.
 
    ### SNS 링크 특수 처리 (직접 접근 불가)
    아래 SNS는 페이지 본문을 직접 못 읽는다. 간접 확보하고 **반드시 "원본 방문" 배너를 노트 맨 위에 넣는다.**

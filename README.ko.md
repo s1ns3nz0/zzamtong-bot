@@ -40,7 +40,10 @@
 | 소스 | 접근 | 자격증명 |
 |---|---|---|
 | Hacker News | 글 + 상위 댓글 완전 (Algolia API) | 불필요 |
+| Lobsters | 글 + 상위 댓글 완전 (`.json`) | 불필요 |
+| arXiv | 제목 + 초록 + 저자 (export API) | 불필요 |
 | X / 트위터 | 트윗 본문 완전 (신디케이션) | 불필요 |
+| Bluesky | 글 + 답글 완전 (공개 AppView API) | 불필요 |
 | Reddit | 글 + 상위 댓글 (OAuth) | `REDDIT_CLIENT_ID` / `REDDIT_CLIENT_SECRET` (선택) |
 | Threads / Instagram | og 스니펫 (best-effort) | — |
 | Facebook / Truth Social | 대개 차단 → 배너 | — |
