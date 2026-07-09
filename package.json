@@ -1,0 +1,11 @@
+{
+  "name": "mychat-link-summarizer",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "collect": "node collect.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

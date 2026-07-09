@@ -1,0 +1,10 @@
+.env
+offset.txt
+pending.jsonl
+failed.jsonl
+run.log
+node_modules/
+launchd.err.log
+launchd.out.log
+last_result.txt
+docs/superpowers/
