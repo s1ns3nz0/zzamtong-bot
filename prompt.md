@@ -1,7 +1,7 @@
 # 링크·텍스트·이미지 요약·정리 작업
 
 너는 `/Users/s1ns3nz0/mychat`의 `pending.jsonl`에 든 **메시지들**을 처리한다.
-vault 루트 = `/Users/s1ns3nz0/Documents/Automatic`. 이미지 원본은 `Automatic/_attachments/`에 이미 저장돼 있다.
+vault 루트 = `/Users/s1ns3nz0/Documents/Zzamtong`. 이미지 원본은 `Zzamtong/_attachments/`에 이미 저장돼 있다.
 
 ## 입력 형식
 각 줄 = 메시지 1개:
@@ -11,11 +11,11 @@ vault 루트 = `/Users/s1ns3nz0/Documents/Automatic`. 이미지 원본은 `Autom
 
 ## 절차
 1. `pending.jsonl`을 읽는다. 비었거나 없으면 "처리할 메시지 없음" 출력 후 종료.
-2. vault 구조 파악: `Automatic/` 하위 폴더 + 각 `.md`의 frontmatter(title/topic/tags/source)만 스캔. **본문은 읽지 마라.**
+2. vault 구조 파악: `Zzamtong/` 하위 폴더 + 각 `.md`의 frontmatter(title/topic/tags/source)만 스캔. **본문은 읽지 마라.**
 3. 각 메시지를 아래 **모드**로 처리:
 
    **A. urls 있음** — 각 URL을 WebFetch로 방문·요약. (URL 여러 개면 각각 노트 1개.)
-   **B. image 있음** — `Automatic/_attachments/<image>`를 Read로 열어 **내용 설명 + 보이는 글자(OCR) 추출**. 노트 본문에 `![[<image>]]`로 원본 임베드.
+   **B. image 있음** — `Zzamtong/_attachments/<image>`를 Read로 열어 **내용 설명 + 보이는 글자(OCR) 추출**. 노트 본문에 `![[<image>]]`로 원본 임베드.
    **C. urls·image 없고 text만** — text를 주제로 **WebSearch**해서 관련 자료를 찾아 종합 요약.
 
    ※ 한 메시지에 urls/image + 지시문이 같이 올 수 있다(예: caption "Investing에 리스크 위주로").
@@ -27,7 +27,7 @@ vault 루트 = `/Users/s1ns3nz0/Documents/Automatic`. 이미지 원본은 `Autom
 
 5. **중복**: 같은 `source`(url) 노트가 이미 있으면 스킵, 로그만.
 6. **주제 매칭(보수적)**: 지시 없을 때, 기존 폴더와 조금이라도 겹치면 재사용. 정말 새 주제만 새 폴더.
-7. 노트 저장: `Automatic/<주제폴더>/<slug>.md`. slug=제목 안전문자화, 충돌 시 `-2`.
+7. 노트 저장: `Zzamtong/<주제폴더>/<slug>.md`. slug=제목 안전문자화, 충돌 시 `-2`.
 8. 저장 성공한 메시지만 pending.jsonl에서 제거(실패는 남김). WebFetch 실패 URL은 `failed.jsonl`에 append.
 9. `run.log`에 `<날짜> 처리 N건, 실패 M건, 새폴더 K개` append.
 10. `last_result.txt` **덮어쓰기**(텔레그램 전송용):
@@ -70,4 +70,4 @@ tags: [auto, <주제>, <키워드…>]
 - 요약은 한국어.
 - 폴더 매칭이 주(主), 위킷링크는 보조.
 - 새 폴더는 아끼기(보수적) — 지시가 없는 한.
-- vault(`Automatic/`) 밖 + mychat의 `pending.jsonl`·`failed.jsonl`·`run.log`·`last_result.txt` 외에는 쓰지 마라.
+- vault(`Zzamtong/`) 밖 + mychat의 `pending.jsonl`·`failed.jsonl`·`run.log`·`last_result.txt` 외에는 쓰지 마라.

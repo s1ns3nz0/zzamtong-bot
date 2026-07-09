@@ -18,7 +18,7 @@ node collect.mjs >> run.log 2>&1
 if [ -s pending.jsonl ]; then
   claude -p "$(cat prompt.md)" \
     --allowedTools "WebFetch WebSearch Read Write Edit Glob Grep" \
-    --add-dir /Users/s1ns3nz0/Documents/Automatic \
+    --add-dir /Users/s1ns3nz0/Documents/Zzamtong \
     >> run.log 2>&1
 else
   echo "pending 없음, claude 스킵" >> run.log
