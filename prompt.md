@@ -47,11 +47,17 @@ vault 루트 = `/Users/s1ns3nz0/Documents/Zzamtong`. 이미지 원본은 `Zzamto
      ```
    - 공통: frontmatter `source`=원본 url.
 
-   ### SNS 링크 특수 처리 (직접 접근 불가)
-   아래 SNS는 페이지 본문을 직접 못 읽는다. 간접 확보하고 **반드시 "원본 방문" 배너를 노트 맨 위에 넣는다.**
+   ### 본문 미확보 링크 — 기본 처리 (X·LinkedIn 등)
+   **플랫폼 불문 공통 기본값**: 본문을 직접 못 읽는 URL은 실패로 버리지 말고, **파악 가능한 정보만 가지고 요약**하고 **원본 링크를 노트에 넣는다**. 정보 소스 우선순위:
+   1. `enriched` 데이터 (있으면 최우선)
+   2. `og:title`·`og:description` 등 메타 스니펫
+   3. 그마저 없으면 제목·URL만으로 최소 노트
+   frontmatter `source`=원본 url + 노트 맨 위 "원본 방문" 배너(아래)로 원본 링크 명시. (실패 아닌 부분 성공으로 센다.)
 
+   플랫폼별 참고:
    - **X/트위터**: url이 `enriched`에 `platform:"x"`로 있으면 그 `text`·`author`로 요약. **단 트윗 1개만 확보** — `maybeThread:true`면 스레드일 가능성이니 [정보] 배너에 "스레드면 이어지는 트윗은 원본에서 확인"을 덧붙인다. → **[정보]** 배너.
-   - **Threads / Instagram / Facebook / Truth Social**(`truthsocial.com`) / **Reddit(키 미설정 시 `enriched`에 없음)**: 대개 차단. WebFetch 후 본문 비면 `og:title`·`og:description` 스니펫으로 최대한. 그마저 없으면 제목·URL만 최소 노트. → **[경고]** 배너. (실패 아닌 부분 성공.)
+   - **Threads / Instagram / Facebook / Truth Social**(`truthsocial.com`) / **Reddit(키 미설정 시 `enriched`에 없음)**: 대개 차단 → 위 기본 처리. → **[경고]** 배너.
+   - **LinkedIn**(게시글 `linkedin.com/posts/…`·`feed/update/…`, 아티클 `linkedin.com/pulse/…`): **모드 A(WebFetch)로 먼저 시도** — 본문 읽히면 배너 없이 일반 처리. authwall·본문 비면 위 기본 처리(공개글은 og에 본문 앞부분이 들어옴). → **[경고]** 배너.
 
    ### 블로그/아티클 + 페이월 (Medium·뉴스 등)
    블로그·기사는 평문이라 **모드 A(WebFetch 요약)로 그냥 처리** — 배너 없음. 단 **페이월/회원전용/구독 전용**으로 본문이 잘렸으면 아래 신호로 감지:

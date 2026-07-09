@@ -48,8 +48,11 @@
 | Reddit | 글 + 상위 댓글 (OAuth) | `REDDIT_CLIENT_ID` / `REDDIT_CLIENT_SECRET` (선택) |
 | Threads / Instagram | og 스니펫 (best-effort) | — |
 | Facebook / Truth Social | 대개 차단 → 배너 | — |
+| LinkedIn | WebFetch 먼저 시도; 게시글은 대개 authwall → og 스니펫, `pulse` 아티클은 종종 전문 | — |
 
 HN/Reddit 노트는 **토론 강조**: `## 토론` 섹션에 상위 댓글 논점을 종합. 간접 수집한 SNS 글엔 원본 방문 배너가 붙는다.
+
+**본문 미확보 기본 처리** (X·LinkedIn 등 플랫폼 불문): 버리지 않는다 — 파악 가능한 정보(`enriched` 데이터 → og 스니펫 → 제목·URL 순)로 요약하고, 원본 링크를 노트 `source`와 "원본 방문" 배너에 명시. 실패가 아닌 부분 성공으로 집계.
 
 ## 요약 노트 형식
 

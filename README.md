@@ -48,8 +48,11 @@ Social pages block direct scraping; tech communities mostly have open APIs. Each
 | Reddit | Post + top comments (OAuth) | `REDDIT_CLIENT_ID` / `REDDIT_CLIENT_SECRET` (optional) |
 | Threads / Instagram | og snippet (best-effort) | — |
 | Facebook / Truth Social | mostly blocked → banner | — |
+| LinkedIn | tries WebFetch first; posts usually authwalled → og snippet, `pulse` articles often full | — |
 
 HN/Reddit notes emphasize the **discussion**: `## Discussion` synthesizes the top comments' arguments. Indirectly-fetched SNS posts carry a banner telling you to visit the original.
+
+**Default for unreadable pages** (X, LinkedIn, any platform): never dropped — summarized from whatever is available (`enriched` data → og snippet → title/URL), with the original link in the note's `source` and a "visit original" banner. Counted as partial success, not failure.
 
 ## Note format
 
