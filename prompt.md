@@ -20,8 +20,22 @@ vault 루트 = `/Users/s1ns3nz0/Documents/Zzamtong`. 이미지 원본은 `Zzamto
    **C. urls·image 없고 text만** — text를 주제로 **WebSearch**해서 관련 자료를 찾아 종합 요약.
 
    ### SNS 링크 특수 처리
-   - **X/트위터**: 해당 url이 `sns` 배열에 있으면 **WebFetch 하지 말고** 거기 `text`·`author`·`date`로 요약(X 페이지는 본문이 안 나온다). frontmatter `source`는 원본 url 유지.
-   - **Threads / Instagram / Facebook**: 로그인 월·JS 렌더라 본문이 대개 막힘. WebFetch 후 본문이 비면 **`og:title`·`og:description` 메타의 스니펫**으로 최대한 요약. 그마저 부실하면 짧은 노트를 만들고 본문에 `> ⚠ SNS 본문 접근 제한 — 스니펫만 확보` 한 줄 추가(이건 실패가 아니라 부분 성공으로 센다).
+   SNS는 페이지를 **직접 열어 본문을 읽지 못한다**(로그인 월·JS 렌더). 아래처럼 간접 확보하고, **간접 수집한 글에는 반드시 "원본 방문" 배너를 노트 맨 위에 넣는다.**
+
+   - **X/트위터**: 해당 url이 `sns` 배열에 있으면 **WebFetch 하지 말고** 거기 `text`·`author`·`date`로 요약(본문 완전 확보). → 배너는 아래 **[정보]** 형.
+   - **Threads / Instagram / Facebook / Truth Social**(`truthsocial.com`): 대개 차단됨. WebFetch 후 본문이 비면 `og:title`·`og:description` 스니펫으로 최대한 요약. 그마저 없으면 제목·URL만으로 최소 노트 생성. → 배너는 아래 **[경고]** 형. (실패가 아니라 부분 성공으로 센다.)
+
+   **원본 방문 배너** — 위 SNS로 만든 노트는 `# 제목`(이미지면 임베드) 바로 아래에 삽입:
+   - 본문 완전 확보(X): 
+     ```
+     > [!info] 간접 수집 — 원본 확인 권장
+     > SNS 페이지 직접 접근이 막혀 우회 경로로 본문을 가져왔습니다. 원본: <url>
+     ```
+   - 스니펫만/차단(Threads·IG·FB·Truth):
+     ```
+     > [!warning] 본문 직접 읽기 실패 — 원본을 꼭 방문하세요
+     > 이 글은 페이지를 직접 열지 못해 일부(스니펫)만 확보했습니다. 정확한 내용은 원본 링크를 방문하세요: <url>
+     ```
 
    ※ 한 메시지에 urls/image + 지시문이 같이 올 수 있다(예: caption "Investing에 리스크 위주로").
 
