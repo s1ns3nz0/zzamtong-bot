@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, extname } from 'node:path';
 import { parseMessage } from './lib/parse-message.mjs';
+import { parseTweetId, fetchTweet } from './lib/sns.mjs';
 import { readOffset, writeOffset, appendPending } from './lib/state.mjs';
 
 // .env 로드 (의존성 없이 직접 파싱)
@@ -61,7 +62,16 @@ for (const u of data.result) {
   // 아무 내용 없으면 스킵
   if (!text && urls.length === 0 && !image) continue;
 
-  appendPending(DIR, { text, urls, image, msg_date: msg.date, update_id: u.update_id });
+  // X/트위터 링크는 본문이 JS 렌더라 미리 신디케이션으로 본문 확보
+  const sns = [];
+  for (const link of urls) {
+    const id = parseTweetId(link);
+    if (!id) continue;
+    const tw = await fetchTweet(id);
+    if (tw) sns.push({ url: link, platform: 'x', ...tw });
+  }
+
+  appendPending(DIR, { text, urls, image, sns, msg_date: msg.date, update_id: u.update_id });
   added++;
 }
 if (maxId > offset) writeOffset(DIR, maxId);

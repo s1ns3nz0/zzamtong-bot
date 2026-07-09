@@ -6,8 +6,9 @@ vault 루트 = `/Users/s1ns3nz0/Documents/Zzamtong`. 이미지 원본은 `Zzamto
 ## 입력 형식
 각 줄 = 메시지 1개:
 ```json
-{"text":"<메시지 전문(자연어 지시 포함 가능)>", "urls":["..."], "image":"<파일명|null>", "msg_date":..., "update_id":...}
+{"text":"<메시지 전문(자연어 지시 포함 가능)>", "urls":["..."], "image":"<파일명|null>", "sns":[{"url","platform","text","author","date"}], "msg_date":..., "update_id":...}
 ```
+`sns`: X/트위터 링크 본문을 미리 확보해둔 배열(있을 때만 채워짐).
 
 ## 절차
 1. `pending.jsonl`을 읽는다. 비었거나 없으면 "처리할 메시지 없음" 출력 후 종료.
@@ -17,6 +18,10 @@ vault 루트 = `/Users/s1ns3nz0/Documents/Zzamtong`. 이미지 원본은 `Zzamto
    **A. urls 있음** — 각 URL을 WebFetch로 방문·요약. (URL 여러 개면 각각 노트 1개.)
    **B. image 있음** — `Zzamtong/_attachments/<image>`를 Read로 열어 **내용 설명 + 보이는 글자(OCR) 추출**. 노트 본문에 `![[<image>]]`로 원본 임베드.
    **C. urls·image 없고 text만** — text를 주제로 **WebSearch**해서 관련 자료를 찾아 종합 요약.
+
+   ### SNS 링크 특수 처리
+   - **X/트위터**: 해당 url이 `sns` 배열에 있으면 **WebFetch 하지 말고** 거기 `text`·`author`·`date`로 요약(X 페이지는 본문이 안 나온다). frontmatter `source`는 원본 url 유지.
+   - **Threads / Instagram / Facebook**: 로그인 월·JS 렌더라 본문이 대개 막힘. WebFetch 후 본문이 비면 **`og:title`·`og:description` 메타의 스니펫**으로 최대한 요약. 그마저 부실하면 짧은 노트를 만들고 본문에 `> ⚠ SNS 본문 접근 제한 — 스니펫만 확보` 한 줄 추가(이건 실패가 아니라 부분 성공으로 센다).
 
    ※ 한 메시지에 urls/image + 지시문이 같이 올 수 있다(예: caption "Investing에 리스크 위주로").
 
