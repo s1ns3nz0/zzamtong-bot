@@ -15,6 +15,7 @@ vault 루트 = `/Users/s1ns3nz0/Documents/Zzamtong`. 이미지 원본은 `Zzamto
 - `lobsters`: `{url, platform:"lobsters", title, article_url, comments:[{author,text}]}` — Lobsters 글+상위댓글
 - `arxiv`: `{url, platform:"arxiv", title, summary, authors:[...]}` — 논문 제목/초록/저자
 - `bluesky`: `{url, platform:"bluesky", text, author, date, comments:[{author,text}]}` — Bluesky 글+답글
+- `youtube`: `{url, platform:"youtube", title, author, lengthSeconds, description}` — 영상 제목/채널/길이/설명(자막 아님)
 
 ## 절차
 1. `pending.jsonl`을 읽는다. 비었거나 없으면 "처리할 메시지 없음" 출력 후 종료.
@@ -35,6 +36,11 @@ vault 루트 = `/Users/s1ns3nz0/Documents/Zzamtong`. 이미지 원본은 `Zzamto
      - `tags`에 `hackernews`/`reddit`/`lobsters` 추가.
    - **arXiv** (논문): `summary`(초록)를 쉽게 풀어 `## 초록 요약`, `authors`는 frontmatter/본문에 명기. topic은 연구 분야로. `tags`에 `arxiv`, `paper`.
    - **Bluesky** (소셜, 완전 확보): `text`로 요약, `comments`(답글) 있으면 `## 답글` 요약. X와 달리 배너 불필요. `tags`에 `bluesky`.
+   - **YouTube** (영상 — 자막 없음): `description`(영상 설명)을 요약해 `## 영상 설명 요약`, 제목·채널·길이는 frontmatter/본문에. **영상 내용·자막은 확보 못 하므로** 아래 **[경고]** 배너 필수. `tags`에 `youtube`, `video`.
+     ```
+     > [!warning] 영상 자막 미확보 — 시청 권장
+     > 영상 본문(자막)은 가져오지 못했습니다. 아래는 영상 설명 기반 요약이며, 실제 내용은 원본 영상을 시청하세요: <url>
+     ```
    - 공통: frontmatter `source`=원본 url.
 
    ### SNS 링크 특수 처리 (직접 접근 불가)
