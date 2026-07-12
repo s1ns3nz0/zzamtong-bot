@@ -1,5 +1,9 @@
 # 🐷 zzamtong-bot
 
+<p align="center">
+  <img src="assets/zzamtong-mascot.png" alt="zzamtong mascot" width="320">
+</p>
+
 **English** | [한국어](README.ko.md)
 
 Drop links, text, or images into a Telegram bot throughout the day, and **every night at 22:00 Claude visits, summarizes, and files them into your Obsidian vault by topic** — a personal auto-archiver.

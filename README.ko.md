@@ -1,5 +1,9 @@
 # 🐷 zzamtong-bot
 
+<p align="center">
+  <img src="assets/zzamtong-mascot.png" alt="zzamtong mascot" width="320">
+</p>
+
 [English](README.md) | **한국어**
 
 텔레그램 봇에 하루 종일 링크·텍스트·이미지를 던져두면, **매일 밤 22시에 Claude가 방문·요약해서 Obsidian vault에 주제별로 정리**해주는 개인용 자동 아카이버.
